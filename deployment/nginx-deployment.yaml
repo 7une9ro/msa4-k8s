@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+# 생성할 리소스(Deployment)의 기본 정보
+metadata:
+  name: nginx-deployment  # Deployment 이름 지정
+# 생성할 리소스(Deployment)의 상세 정보
+spec:
+  replicas: 2  # 생성할 파드의 복제본 개수 지정
+  selector:  # Deployment가 관리할 파드를 선택하는 라벨 셀렉터
+    matchLabels:
+      app: nginx-app  # 생성할 파드의 라벨 지정, `spec.template.metadata.labels`와 동일해야 함
+  template:  # ↓↓↓ 배포할 파드 템플릿 정의 ↓↓↓
+    metadata:
+      labels:
+        app: nginx-app  # 생성할 파드의 라벨 정의 (외부 리소스에서 파드를 선택/접근할 때 사용)  `spec.selector.matchLabels`와 동일해야 함
+    spec:  # ↓↓↓ 생성할 파드의 상세 정보 정의 ↓↓↓
+      containers:
+        # 생성할 컨테이너명
+        - name: nginx-container
+          # 컨테이너 생성 시 사용할 이미지 지정
+          image: nginx:latest
+          # 컨테이너 이미지 풀링 정책 지정
+          imagePullPolicy: IfNotPresent  # 노드에 이미지가 있으면 로컬 이미지를 사용하고, 없을 때만 레지스트리에서 pull
+          # 해당 리소스가 사용할 하드웨어 자원을 설정
+          resources:
+            # 스케줄러가 Pod를 어느 노드에 배치할지 판단할 때 사용하는 자원 요청량
+            requests:
+              memory: "128Mi"
+              cpu: "250m"
+            # 컨테이너가 사용할 수 있는 자원의 상한
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          ports:
+            # 컨테이너가 사용할 포트 설정
+            - containerPort: 80

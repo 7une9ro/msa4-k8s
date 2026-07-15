@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  # Service가 접근할 파드를 선택하는 라벨 셀렉터 정의
+  selector:
+    app: nginx-app  # Deployment에서 생성한 파드의 라벨과 동일하게 지정해야 함 (`spec.template.metadata.labels`와 동일해야 함), 파드와 연결되기 위해서 반드시 필요함
+  # Service의 종류 정의 
+  # - NodePort : 쿠버네티스 내부에서 해당 서비스에 접속하기 위한 포트를 열고, 외부에서 접근 가능하도록 노드의 포트를 열어주는 설정
+  # - ClusterIP : 쿠버네티스 내부에서만 통신이 가능한 IP를 할당하고, 기본적으로 외부에서 접근이 불가능함
+  # - LoadBalancer : 외부의 로드밸런서(AWS ELB, Azure Load Balancer 등)를 통해서 접근이 가능하도록 설정, 클라우드 환경에서만 사용 가능
+  type: NodePort
+  ports:
+    - protocol: TCP
+      # 서비스가 접근할 파드의 포트 지정 (Deployment에서 생성한 컨테이너의 포트와 동일하게 지정해야 함)
+      targetPort: 80
+      # 쿠버네티스 내부에서 서비스에 접속할 포트
+      port: 80
+      # 외부에서 접근할 수 있는 노드 포트 지정
+      nodePort: 30080
